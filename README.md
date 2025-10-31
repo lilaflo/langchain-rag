@@ -1,6 +1,6 @@
 # LangChain RAG Application
 
-A LangChain-based RAG (Retrieval-Augmented Generation) application using LlamaBarn for local LLM inference and ChromaDB for vector storage.
+A LangChain-based RAG (Retrieval-Augmented Generation) application using llama-server for local LLM inference and ChromaDB for vector storage.
 
 ## Features
 
@@ -13,12 +13,12 @@ A LangChain-based RAG (Retrieval-Augmented Generation) application using LlamaBa
 
 - Node.js and pnpm
 - Docker (for ChromaDB)
-- LlamaBarn running locally on port 2276 (https://github.com/ggml-org/LlamaBarn)
-  - **IMPORTANT**: Start LlamaBarn with the `--embeddings` flag to enable embeddings support
-  - Example: `llama-barn --embeddings --port 2276`
-  - LlamaBarn provides an OpenAI-compatible API for chat completions and embeddings
-  - Models are managed through the LlamaBarn interface
-  - Ensure both embedding and chat models are loaded before running this application
+- llama-server running locally on port 2276 (from llama.cpp: https://github.com/ggml-org/llama.cpp)
+  - **IMPORTANT**: Start llama-server with the `--embedding` flag to enable embeddings support
+  - Example: `llama-server --embedding --port 2276 -m /path/to/your/model.gguf`
+  - llama-server provides an OpenAI-compatible API for chat completions and embeddings
+  - Download GGUF models from HuggingFace (e.g., https://huggingface.co/models?library=gguf)
+  - The same model file is used for both embeddings and chat completions
 
 ## Setup
 
@@ -117,7 +117,7 @@ pnpm test:ui
 pnpm test:coverage
 ```
 
-**Note:** Integration tests require LlamaBarn to be running on port 2276 with both embedding and chat models loaded.
+**Note:** Integration tests require llama-server to be running on port 2276 with the `--embedding` flag enabled.
 
 ### Git Pre-commit Hook
 
@@ -130,7 +130,7 @@ The hook is managed by Husky and will be installed automatically when running `p
 Edit `src/config.ts` to customize:
 
 - ChromaDB connection settings
-- LlamaBarn API base URL (default: http://127.0.0.1:2276/v1)
+- llama-server API base URL (default: http://127.0.0.1:2276/v1)
 - Model names (default: "default" for both embedding and LLM models)
 - Default collection name
 - Number of sources to retrieve (default: 10)
@@ -141,26 +141,29 @@ Edit `src/config.ts` to customize:
 
 **Problem**: You see this error when trying to ingest documents:
 ```
-⚠️  Fehler beim Verarbeiten: document.pdf - 501 This server does not support embeddings. Start it with `--embeddings`
+⚠️  Fehler beim Verarbeiten: document.pdf - 501 This server does not support embeddings. Start it with `--embedding`
 ```
 
-**Solution**: LlamaBarn must be started with the `--embeddings` flag to enable embeddings support:
+**Solution**: llama-server must be started with the `--embedding` flag to enable embeddings support:
 ```bash
-llama-barn --embeddings --port 2276
+llama-server --embedding --port 2276 -m /path/to/your/model.gguf
 ```
 
-Without this flag, LlamaBarn only provides chat completion endpoints, not embeddings.
+Without this flag, llama-server only provides chat completion endpoints, not embeddings.
 
-## Migration from Ollama to LlamaBarn
+**Note**: The flag is `--embedding` (singular), not `--embeddings`.
 
-This project was migrated from Ollama to LlamaBarn. Key changes:
+## Migration History
+
+This project was migrated from Ollama to llama-server (llama.cpp). Key changes:
 
 ### What Changed
 
-- **API Endpoint**: Now uses LlamaBarn's OpenAI-compatible API at `http://localhost:2276/v1`
+- **API Endpoint**: Now uses llama-server's OpenAI-compatible API at `http://localhost:2276/v1`
 - **Embeddings**: Switched from `OllamaEmbeddings` to `OpenAIEmbeddings`
 - **Chat/LLM**: Switched from `ChatOllama` to `ChatOpenAI`
 - **Dependencies**: Replaced `@langchain/ollama` with `@langchain/openai`
+- **Server**: Using llama-server directly (from llama.cpp) instead of Ollama
 
 ### What Stayed the Same
 
