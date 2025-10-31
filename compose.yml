@@ -1,0 +1,13 @@
+services:
+
+  chroma:
+    image: ghcr.io/chroma-core/chroma:latest
+    volumes:
+      - "chroma-data:/chroma/chroma"
+    environment:
+      CHROMA_SERVER_AUTH_DISABLE: true
+    ports:
+      - "8000:8000"
+
+volumes:
+  chroma-data:
