@@ -12,7 +12,8 @@ This is a LangChain-based RAG (Retrieval-Augmented Generation) application that 
 
 - **Vector Database**: ChromaDB running in Docker (port 8000)
 - **LLM & Embeddings**: Local llama-server instance (port 2276) providing OpenAI-compatible API:
-  - **MUST be started with `--embedding` flag**: `llama-server --embedding --port 2276 -m /path/to/model.gguf`
+  - **MUST be started with `--embedding` and `--pooling mean` flags**: `llama-server --embedding --port 2276 -m /path/to/model.gguf --pooling mean`
+  - The `--pooling mean` flag is required for OpenAI-compatible embeddings API
   - API endpoint: `http://localhost:2276/v1`
   - Uses GGUF model files for both embeddings and chat
   - Single model serves both embedding and completion endpoints

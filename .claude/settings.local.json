@@ -8,7 +8,9 @@
       "Bash(git init:*)",
       "Bash(pnpm exec husky:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(llama-server:*)",
+      "Bash(curl:*)"
     ],
     "deny": [],
     "ask": []

@@ -14,8 +14,9 @@ A LangChain-based RAG (Retrieval-Augmented Generation) application using llama-s
 - Node.js and pnpm
 - Docker (for ChromaDB)
 - llama-server running locally on port 2276 (from llama.cpp: https://github.com/ggml-org/llama.cpp)
-  - **IMPORTANT**: Start llama-server with the `--embedding` flag to enable embeddings support
-  - Example: `llama-server --embedding --port 2276 -m /path/to/your/model.gguf`
+  - **IMPORTANT**: Start llama-server with both `--embedding` and `--pooling mean` flags
+  - Example: `llama-server --embedding --port 2276 -m /path/to/your/model.gguf --pooling mean`
+  - The `--pooling mean` flag is required for OpenAI-compatible embeddings API
   - llama-server provides an OpenAI-compatible API for chat completions and embeddings
   - Download GGUF models from HuggingFace (e.g., https://huggingface.co/models?library=gguf)
   - The same model file is used for both embeddings and chat completions
@@ -144,14 +145,28 @@ Edit `src/config.ts` to customize:
 ⚠️  Fehler beim Verarbeiten: document.pdf - 501 This server does not support embeddings. Start it with `--embedding`
 ```
 
-**Solution**: llama-server must be started with the `--embedding` flag to enable embeddings support:
+**Solution**: llama-server must be started with both the `--embedding` and `--pooling mean` flags:
 ```bash
-llama-server --embedding --port 2276 -m /path/to/your/model.gguf
+llama-server --embedding --port 2276 -m /path/to/your/model.gguf --pooling mean
 ```
 
-Without this flag, llama-server only provides chat completion endpoints, not embeddings.
+Without these flags, llama-server either won't provide embeddings or won't be OpenAI-API compatible.
 
-**Note**: The flag is `--embedding` (singular), not `--embeddings`.
+**Notes**:
+- The flag is `--embedding` (singular), not `--embeddings`
+- The `--pooling mean` flag is required for OpenAI-compatible embeddings API
+
+### "Pooling type 'none' is not OAI compatible"
+
+**Problem**: You see this error when trying to get embeddings:
+```
+{"error":{"code":400,"message":"Pooling type 'none' is not OAI compatible. Please use a different pooling type"}}
+```
+
+**Solution**: Add the `--pooling mean` flag when starting llama-server:
+```bash
+llama-server --embedding --port 2276 -m /path/to/your/model.gguf --pooling mean
+```
 
 ## Migration History
 
