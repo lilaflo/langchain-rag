@@ -12,6 +12,7 @@ This is a LangChain-based RAG (Retrieval-Augmented Generation) application that 
 
 - **Vector Database**: ChromaDB running in Docker (port 8000)
 - **LLM & Embeddings**: Local LlamaBarn instance (port 2276) providing OpenAI-compatible API:
+  - **MUST be started with `--embeddings` flag**: `llama-barn --embeddings --port 2276`
   - API endpoint: `http://localhost:2276/v1`
   - Embedding model: configured in LlamaBarn
   - LLM model: configured in LlamaBarn

@@ -14,6 +14,8 @@ A LangChain-based RAG (Retrieval-Augmented Generation) application using LlamaBa
 - Node.js and pnpm
 - Docker (for ChromaDB)
 - LlamaBarn running locally on port 2276 (https://github.com/ggml-org/LlamaBarn)
+  - **IMPORTANT**: Start LlamaBarn with the `--embeddings` flag to enable embeddings support
+  - Example: `llama-barn --embeddings --port 2276`
   - LlamaBarn provides an OpenAI-compatible API for chat completions and embeddings
   - Models are managed through the LlamaBarn interface
   - Ensure both embedding and chat models are loaded before running this application
@@ -33,22 +35,26 @@ docker compose up -d
 ### Ingesting Documents
 
 **Ingest a single PDF:**
+
 ```bash
 pnpm run ingest:pdf ./docs/document.pdf
 ```
 
 **Ingest all PDFs from a directory:**
+
 ```bash
 pnpm run ingest:pdf ./docs
 ```
 
 **Ingest into a specific collection:**
+
 ```bash
 pnpm run ingest:pdf ./docs/technical my-tech-docs
 pnpm run ingest:pdf ./docs/legal legal-docs
 ```
 
 **Important Notes:**
+
 - The PDF ingestion process automatically skips invalid or corrupted PDF files and continues processing valid ones. You'll see warnings for any skipped files in the output.
 - **Embeddings are written to ChromaDB immediately** after each PDF is processed, preventing data loss in case of timeouts or errors during large batch imports.
 - Each PDF file's checksum (SHA-256) is stored as metadata. When re-ingesting:
@@ -59,11 +65,13 @@ pnpm run ingest:pdf ./docs/legal legal-docs
 ### Querying Documents
 
 **Ask a question (uses default collection):**
+
 ```bash
 pnpm run ask "Was ist RAG?"
 ```
 
 **Ask a question about a specific collection:**
+
 ```bash
 pnpm run ask "Was ist RAG?" my-tech-docs
 pnpm run ask "What are the legal requirements?" legal-docs
@@ -80,11 +88,13 @@ Collections allow you to organize different sets of documents and query them sep
 ### Managing Collections
 
 **List all collections:**
+
 ```bash
 pnpm run collections list
 ```
 
 **Delete a collection:**
+
 ```bash
 pnpm run collections delete my-collection
 ```
@@ -118,23 +128,42 @@ The hook is managed by Husky and will be installed automatically when running `p
 ## Configuration
 
 Edit `src/config.ts` to customize:
+
 - ChromaDB connection settings
 - LlamaBarn API base URL (default: http://127.0.0.1:2276/v1)
 - Model names (default: "default" for both embedding and LLM models)
 - Default collection name
 - Number of sources to retrieve (default: 10)
 
+## Troubleshooting
+
+### "501 This server does not support embeddings"
+
+**Problem**: You see this error when trying to ingest documents:
+```
+⚠️  Fehler beim Verarbeiten: document.pdf - 501 This server does not support embeddings. Start it with `--embeddings`
+```
+
+**Solution**: LlamaBarn must be started with the `--embeddings` flag to enable embeddings support:
+```bash
+llama-barn --embeddings --port 2276
+```
+
+Without this flag, LlamaBarn only provides chat completion endpoints, not embeddings.
+
 ## Migration from Ollama to LlamaBarn
 
 This project was migrated from Ollama to LlamaBarn. Key changes:
 
 ### What Changed
+
 - **API Endpoint**: Now uses LlamaBarn's OpenAI-compatible API at `http://localhost:2276/v1`
 - **Embeddings**: Switched from `OllamaEmbeddings` to `OpenAIEmbeddings`
 - **Chat/LLM**: Switched from `ChatOllama` to `ChatOpenAI`
 - **Dependencies**: Replaced `@langchain/ollama` with `@langchain/openai`
 
 ### What Stayed the Same
+
 - All application functionality (ingestion, querying, collections)
 - Document processing and chunking logic
 - ChromaDB vector storage
@@ -142,6 +171,7 @@ This project was migrated from Ollama to LlamaBarn. Key changes:
 - Collection management features
 
 ### Immediate Write Behavior
+
 - PDF embeddings are now written to ChromaDB immediately after each document is processed
 - This prevents data loss in case of timeouts during large batch imports
 - Previously, all embeddings were batched and written at the end
